@@ -1,5 +1,29 @@
 # Changelog
 
+## 1.4.1
+
+Version 1.4.1 corrects the log-probabilities reconstructed for RL. They now
+equal the ones the rollout sampled from.
+
+### Fixed
+
+- `trajectory_states` and `trajectory_logprobs` merged each block into a single
+  state by default. The default is now `collapse="none"`; `"block"` and integer
+  merging remain available as approximations.
+- Rollouts from `generate_blockwise` were scored with bidirectional attention.
+  When a `Denoiser` is passed, its states are now scored block-causally. A
+  plain callable still receives token ids only and must apply the attention.
+- Scores ignored the sampling temperature and the suppressed tokens. Pass
+  `temperature` and `suppress_token_ids`; the mask token is excluded unless
+  `allow_mask_prediction=True`.
+- The documentation said that `"gumbel"` and `"multinomial"` sampling differ at
+  T != 1. Both sample softmax(logits/T).
+
+### Compatibility
+
+- Pass `collapse="block"` explicitly to keep the previous number of forward
+  passes.
+
 ## 1.4.0
 
 Version 1.4.0 adds the training and decoding recipes of the main open dLLM

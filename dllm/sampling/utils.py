@@ -15,9 +15,8 @@ def add_gumbel_noise(
 ) -> torch.Tensor:
     """Gumbel-max noise in float64: ``exp(logits) / (-log u)^T``.
 
-    At T=1 this is exact Gumbel-max categorical sampling; at T!=1 it is not
-    the same distribution as softmax(logits/T) - see
-    ``sample_candidates(mode="multinomial")`` for that semantics.
+    The argmax is an exact categorical sample from softmax(logits/T), the same
+    distribution as ``sample_candidates(mode="multinomial")``.
     """
     if temperature == 0:
         return logits
@@ -37,9 +36,9 @@ def sample_candidates(
 ) -> torch.Tensor:
     """Draw a candidate token per position.
 
-    mode="gumbel":      Gumbel-max semantics (see add_gumbel_noise).
-    mode="multinomial": softmax(logits/T) categorical sampling (conventional
-                        temperature semantics).
+    Both modes sample softmax(logits/T) and differ only in how random numbers
+    are consumed: "gumbel" is float64 Gumbel-max (see add_gumbel_noise),
+    "multinomial" is torch.multinomial.
     T=0 is greedy argmax in both modes.
     """
     if temperature == 0:

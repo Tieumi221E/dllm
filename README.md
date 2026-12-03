@@ -262,10 +262,17 @@ print(r["nll_per_token"])
 ```python
 from dllm import trajectory_logprobs
 out = generate_blockwise(model, prompt, MASK, cfg, num_samples=8)
-steps = trajectory_logprobs(lambda ids: model(ids), prompt, out.canvas[0, Lp:],
+steps = trajectory_logprobs(model, prompt, out.canvas[0, Lp:],
                             out.step_map[0], MASK, block_length=32,
-                            canvas="incremental")   # MUST match the rollout regime
+                            canvas="incremental",   # MUST match the rollout regime
+                            temperature=cfg.temperature)
 ```
+
+The result equals the log-probabilities the rollout sampled from. Pass the
+model itself: `generate_blockwise` is block-causal, and a plain callable such
+as `lambda ids: model(ids)` would score the tokens with bidirectional
+attention. `collapse="block"` (or an integer) merges commit steps to save
+forward passes and is an approximation.
 
 Pass `with_grad=True` when the returned log-probabilities are part of a policy
 objective. `trajectory_states(...)` exposes the model-free reconstruction
@@ -323,7 +330,7 @@ their exact 1.3.1 values.
 | EOS in SFT | maskable, learnable, counted | `non_maskable_ids` (EOS-collapse mitigation for tiny models) |
 | commit | `"transfer"` (top-k quota) | `"threshold"` (parallel decoding), `"timestep_quota"` (Dream; may idle on early steps), custom `CommitPolicy` |
 | EOS at inference | EOS is a normal token, stripped afterwards | `suppress_eos_logits`, `suppress_eos_confidence` (LLaDA), `stop_at_eos` (fill after the leftmost committed EOS; VoidPadding) |
-| temperature | `"gumbel"` fp64 | `"multinomial"` = softmax(logits/T) (different distribution at T!=1) |
+| temperature | `"gumbel"` fp64 | `"multinomial"` (same distribution, softmax(logits/T)) |
 | confidence | `"prob"` raw-softmax | `"margin"`, `"neg_entropy"`, `"random"` |
 | canvas | full canvas (`generate_canvas`) | incremental (`generate_blockwise`) - truncated-canvas regime |
 | blockwise attention | block-causal (ordered-prefix KV cache exact; `use_cache` is speed-only) | - |

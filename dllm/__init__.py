@@ -10,7 +10,7 @@ Adapters:   explicit framework capability and execution bridges
 References for the algorithms are listed in the README.
 """
 
-__version__ = "1.4.0"
+__version__ = "1.4.1"
 
 from .schedules import (
     NoiseSchedule,
